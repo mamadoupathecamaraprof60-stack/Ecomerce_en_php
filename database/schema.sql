@@ -1,7 +1,4 @@
-CREATE DATABASE IF NOT EXISTS ecowatshap
-  CHARACTER SET utf8mb4
-  COLLATE utf8mb4_unicode_ci;
-USE ecowatshap;
+-- Créer et sélectionner d’abord la base dans MySQL ou phpMyAdmin.
 
 CREATE TABLE IF NOT EXISTS users (
   id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,

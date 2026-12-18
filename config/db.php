@@ -8,11 +8,17 @@ function db(): PDO
         return $pdo;
     }
 
-    $host = getenv('DB_HOST') ?: '127.0.0.1';
-    $port = getenv('DB_PORT') ?: '3306';
-    $name = getenv('DB_NAME') ?: 'ecowatshap';
-    $user = getenv('DB_USER') ?: 'root';
-    $password = getenv('DB_PASSWORD') ?: '';
+    $localConfigFile = __DIR__ . '/local.php';
+    $settings = is_file($localConfigFile) ? require $localConfigFile : [];
+    if (!is_array($settings)) {
+        throw new RuntimeException('La configuration locale de la base de données doit retourner un tableau.');
+    }
+
+    $host = $settings['host'] ?? (getenv('DB_HOST') ?: '127.0.0.1');
+    $port = $settings['port'] ?? (getenv('DB_PORT') ?: '3306');
+    $name = $settings['name'] ?? (getenv('DB_NAME') ?: 'ecowatshap');
+    $user = $settings['user'] ?? (getenv('DB_USER') ?: 'root');
+    $password = $settings['password'] ?? (getenv('DB_PASSWORD') ?: '');
     $dsn = sprintf('mysql:host=%s;port=%s;dbname=%s;charset=utf8mb4', $host, $port, $name);
 
     try {
