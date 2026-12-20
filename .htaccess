@@ -1,9 +1,0 @@
-Options -Indexes
-RewriteEngine On
-
-RewriteRule ^(?:config|includes|database|\.git)(?:/|$) - [F,L,NC]
-RewriteRule ^(?:\.env(?:\..*)?|README\.md|\.gitignore)$ - [F,L,NC]
-RewriteRule \.(?:sql|ini|log|bak)$ - [F,L,NC]
-
-RewriteRule ^public/ - [L]
-RewriteRule ^(.*)$ public/$1 [L,QSA]
