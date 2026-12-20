@@ -38,6 +38,8 @@ body {
 .product-thumb { width: 100%; height: 85px; object-fit: cover; border-radius: .6rem; }
 .placeholder-thumb { height: 190px; font-size: 2rem; }
 .product-thumb.placeholder-thumb { height: 85px; }
+.qr-code-frame { display: grid; width: 240px; min-height: 240px; place-items: center; padding: 10px; border: 1px solid #e8f0ec; border-radius: .75rem; background: white; }
+.qr-code-frame canvas { display: block; max-width: 100%; height: auto; }
 
 @media (min-width: 768px) {
   .store-banner { min-height: 300px; padding: 2rem; }

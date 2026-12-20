@@ -97,3 +97,5 @@ public/                   Fichiers web servis par Apache
 - **Échec de téléversement d’image** : confirmez que `public/uploads/` existe et est accessible en écriture, et que l’image est au format JPG, PNG ou WebP et ne dépasse pas 5 Mo.
 
 Les commandes sont récapitulées dans le panier et ouvertes dans WhatsApp ; cette version ne stocke pas les commandes et ne traite pas de paiement sur le serveur.
+
+Après la création de votre boutique, son espace vendeur affiche un QR code contenant le lien direct de la vitrine, avec une option de téléchargement PNG. La génération se fait dans le navigateur avec QRCode.js servi par cdnjs ; une connexion à cdnjs est donc nécessaire pour afficher et télécharger le code.

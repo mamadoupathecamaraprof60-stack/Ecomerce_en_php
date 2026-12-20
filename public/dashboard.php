@@ -116,6 +116,24 @@ require __DIR__ . '/../includes/header.php';
     <div><p class="eyebrow mb-1">ESPACE VENDEUR</p><h1 class="h2 mb-0">Bonjour <?= h($user['name']) ?></h1></div>
     <a class="btn btn-outline-success" href="/boutique.php?slug=<?= h($shop['slug']) ?>" target="_blank" rel="noopener"><i class="bi bi-eye me-2"></i>Voir ma vitrine</a>
   </div>
+  <div class="card border-0 shadow-sm mb-4">
+    <div class="card-body p-4 d-flex flex-column flex-md-row align-items-center gap-4">
+      <div class="flex-grow-1">
+        <h2 class="h5 mb-2"><i class="bi bi-qr-code me-2 text-success"></i>QR code de ma boutique</h2>
+        <p class="text-secondary mb-2">Partagez ce code pour permettre à vos clients d’ouvrir directement votre boutique.</p>
+        <a class="text-break" href="/boutique.php?slug=<?= h($shop['slug']) ?>" target="_blank" rel="noopener" data-shop-link>/boutique.php?slug=<?= h($shop['slug']) ?></a>
+        <?php if (!$shop['is_public']): ?><p class="alert alert-warning py-2 mt-3 mb-0">Votre boutique n’est pas publique. Activez sa visibilité dans les paramètres pour que ce lien soit accessible.</p><?php endif; ?>
+      </div>
+      <div class="text-center">
+        <div class="qr-code-frame mb-3" data-shop-qr data-shop-path="/boutique.php?slug=<?= h($shop['slug']) ?>" aria-live="polite">
+          <span class="small text-secondary" data-qr-status>Génération du QR code…</span>
+        </div>
+        <button class="btn btn-sm btn-outline-success" type="button" data-qr-download data-qr-filename="qr-<?= h($shop['slug']) ?>.png" disabled>
+          <i class="bi bi-download me-1"></i>Télécharger le QR code
+        </button>
+      </div>
+    </div>
+  </div>
   <div class="row g-4">
     <div class="col-12 col-xl-5">
       <div class="card border-0 shadow-sm">
@@ -187,4 +205,6 @@ require __DIR__ . '/../includes/header.php';
     </div>
   </div>
 </section>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js" referrerpolicy="no-referrer"></script>
+<script src="/assets/js/qr.js" defer></script>
 <?php require __DIR__ . '/../includes/footer.php'; ?>
