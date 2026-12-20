@@ -32,6 +32,34 @@ body {
 .product-description { display: -webkit-box; min-height: 2.4rem; overflow: hidden; -webkit-box-orient: vertical; -webkit-line-clamp: 2; }
 .empty-state { border: 1px dashed #cbd9d1; border-radius: 1rem; background: #fff; }
 .auth-card { max-width: 500px; border-radius: 1.25rem; }
+.privacy-modal-overlay {
+  position: fixed;
+  z-index: 1055;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  padding: 1rem;
+  overflow-y: auto;
+  background: rgba(24, 51, 44, .72);
+}
+.privacy-modal-overlay[hidden] { display: none; }
+.privacy-modal-card {
+  width: min(720px, 100%);
+  max-height: calc(100vh - 2rem);
+  overflow-y: auto;
+  border: 1px solid #e8f0ec;
+  border-radius: 1rem;
+  background: #fff;
+  box-shadow: 0 1.25rem 3rem rgba(24, 51, 44, .28);
+}
+.privacy-modal-header { padding: 1.25rem 1.25rem 0; }
+.privacy-modal-body { padding: 1.25rem; }
+.privacy-modal-footer {
+  display: flex;
+  justify-content: flex-end;
+  gap: .75rem;
+  padding: 0 1.25rem 1.25rem;
+}
 .brand-icon { display: inline-grid; width: 54px; height: 54px; place-items: center; border-radius: 1rem; color: var(--eco-green); background: var(--eco-mint); font-size: 1.5rem; }
 .divider { display: flex; align-items: center; gap: 1rem; color: #788780; font-size: .85rem; }
 .divider::before, .divider::after { height: 1px; flex: 1; background: #e3eae6; content: ""; }

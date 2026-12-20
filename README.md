@@ -62,6 +62,8 @@ public/                   Fichiers web servis par Apache
 
 4. Vérifiez que `public/uploads/` existe et qu’il est accessible en écriture par PHP. Les images acceptées sont JPG, PNG ou WebP, jusqu’à 5 Mo chacune.
 
+Si la base existe déjà avant cette mise à jour, importez une fois `database/privacy-consent-migration.sql` depuis phpMyAdmin pour ajouter les champs qui enregistrent la version et la date du consentement.
+
 ### 4. Ouvrir et vérifier le site
 
 1. Visitez le domaine ou sous-domaine activé. La page d’accueil doit ouvrir l’annuaire des boutiques.
