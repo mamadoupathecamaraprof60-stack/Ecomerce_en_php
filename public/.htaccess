@@ -1,3 +1,0 @@
-Options -Indexes
-RewriteEngine On
-RewriteRule ^boutique/([a-z0-9-]+)/?$ boutique.php?slug=$1 [L,QSA,NC]
