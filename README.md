@@ -28,24 +28,40 @@ public/                   Fichiers web servis par Apache
 
 ## Déploiement sur InfinityFree
 
-### 1. Créer le site
+### Avant l’import
 
-1. Créez un compte InfinityFree et un compte d’hébergement.
-2. Choisissez un sous-domaine gratuit proposé ou associez votre propre domaine, puis attendez que le domaine soit indiqué comme actif dans le panneau de contrôle.
-3. Dans les réglages PHP de l’hébergement, sélectionnez une version PHP 8.x proposée. L’application a besoin de PDO MySQL, Fileinfo, mbstring et iconv.
+1. Conservez une sauvegarde du dépôt ou téléchargez une archive ZIP depuis GitHub.
+2. Préparez l’adresse du site, une adresse e-mail de contact pour la confidentialité et les identifiants MySQL fournis par l’hébergeur.
+3. Cette application nécessite HTTPS, PHP 8 ou supérieur, PDO MySQL, `mbstring`, `fileinfo` et `iconv`.
+
+### 1. Créer le compte et le site
+
+1. Ouvrez InfinityFree et créez un compte gratuit.
+2. Dans le panneau, choisissez **Create Site**.
+3. Saisissez un sous-domaine gratuit proposé ou ajoutez un domaine que vous possédez déjà.
+4. Attendez que le site soit indiqué comme actif.
+5. Ouvrez les paramètres PHP de l’hébergement et sélectionnez une version PHP 8.x disponible.
+6. Depuis **SSL**, activez HTTPS si le domaine est compatible.
 
 ### 2. Créer la base de données
 
 1. Dans le panneau de contrôle, ouvrez la section **MySQL Databases** et créez une base.
-2. Notez exactement le nom de la base, le nom d’utilisateur, le mot de passe et le nom d’hôte MySQL indiqués par le panneau. Les noms peuvent inclure un préfixe propre à votre compte.
-3. Utilisez l’hôte MySQL fourni par InfinityFree — pas `localhost` — et ne supposez pas que le nom de la base est simplement `ecowatshap`.
-4. Ouvrez **phpMyAdmin** depuis le panneau, sélectionnez la base créée, puis importez `database/schema.sql` depuis l’onglet **Import**. Le script crée les tables et les comptes de démonstration dans la base sélectionnée.
+2. Créez ou sélectionnez un utilisateur MySQL, puis associez cet utilisateur à la base avec tous les privilèges nécessaires.
+3. Notez exactement le nom complet de la base, le nom complet de l’utilisateur, le mot de passe et le nom d’hôte affichés par le panneau.
+4. Ouvrez **phpMyAdmin** depuis InfinityFree.
+5. Sélectionnez la nouvelle base dans la colonne de gauche.
+6. Cliquez sur **Importer**, choisissez `database/schema.sql`, puis lancez l’import.
+7. Utilisez l’hôte MySQL indiqué par InfinityFree, jamais `localhost`, sauf si l’hôte du panneau indique explicitement une autre valeur.
+8. Le script crée les tables, les données de démonstration et les champs de consentement de confidentialité.
 
 ### 3. Téléverser l’application
 
-1. Ouvrez le gestionnaire de fichiers InfinityFree ou connectez-vous par FTP avec les paramètres FTP affichés dans le panneau. Le serveur FTP, le nom d’utilisateur FTP et les identifiants MySQL sont distincts : utilisez ceux correspondant au service concerné.
-2. Ouvrez le dossier `htdocs`, activez l’affichage des fichiers cachés dans votre client FTP, puis téléversez **le contenu du dépôt** en conservant la structure : `.htaccess`, `config/`, `database/`, `includes/` et `public/`. Ne téléversez pas le dossier `.git` ni de fichier `.env` contenant des identifiants.
-3. Dans `htdocs/config/`, créez `local.php` avec les valeurs de votre compte :
+1. Depuis le panneau InfinityFree, ouvrez **Online File Manager**, ou utilisez FileZilla avec les informations FTP du compte.
+2. Ouvrez le dossier `htdocs`. Pour un domaine principal, c’est généralement le dossier actif du site.
+3. Téléversez à la racine de `htdocs` les dossiers et fichiers suivants du dépôt : `.htaccess`, `config/`, `database/`, `includes/` et `public/`.
+4. Ne téléversez ni `.git/`, ni `.env`, ni les identifiants personnels.
+5. Vérifiez que `htdocs/public/assets/` et `htdocs/public/uploads/` sont présents.
+6. Dans `htdocs/config/`, créez un fichier `local.php` avec les valeurs réelles du panneau :
 
    ```php
    <?php
@@ -60,17 +76,20 @@ public/                   Fichiers web servis par Apache
 
    Remplacez chaque valeur par celle indiquée dans votre panneau. Ce fichier est ignoré par Git et les accès directs au dossier `config/` sont bloqués par `.htaccess`. Ne publiez pas son contenu.
 
-4. Vérifiez que `public/uploads/` existe et qu’il est accessible en écriture par PHP. Les images acceptées sont JPG, PNG ou WebP, jusqu’à 5 Mo chacune.
+7. Vérifiez que `public/uploads/` existe. Dans le gestionnaire de fichiers, donnez à ce dossier les permissions d’écriture prises en charge par l’hébergeur, généralement `755` ou selon sa documentation.
+8. Les images acceptées sont JPG, PNG ou WebP, jusqu’à 5 Mo chacune.
 
-Si la base existe déjà avant cette mise à jour, importez une fois `database/privacy-consent-migration.sql` depuis phpMyAdmin pour ajouter les champs qui enregistrent la version et la date du consentement.
+**Base déjà existante :** si votre base contient déjà la table `users` avant cette mise à jour, importez une fois `database/privacy-consent-migration.sql` depuis phpMyAdmin. Ce script ajoute la date et la version du consentement.
 
 ### 4. Ouvrir et vérifier le site
 
-1. Visitez le domaine ou sous-domaine activé. La page d’accueil doit ouvrir l’annuaire des boutiques.
-2. Vérifiez `/boutiques.php`, la vitrine `/boutique/chez-aicha` et aussi l’URL de secours `/boutique.php?slug=chez-aicha`.
-3. Testez le compte démo : `aicha@ecowatshap.com` / `password123`, ou le bouton **Connexion Démo**. Testez l’ajout et la modification d’un produit, puis le panier et le lien WhatsApp.
-4. Activez le certificat SSL depuis le panneau InfinityFree si cette option est disponible pour votre domaine, puis vérifiez que le site s’ouvre en HTTPS.
-5. Avant de partager le site, créez votre propre compte vendeur et supprimez les comptes de démonstration depuis phpMyAdmin :
+1. Ouvrez `https://votre-domaine/boutiques.php`.
+2. Vérifiez `/privacy.php`, `/register.php`, la vitrine `/boutique/chez-aicha` et l’URL de secours `/boutique.php?slug=chez-aicha`.
+3. Sur `/register.php`, vérifiez que le formulaire reste masqué tant que la politique n’est pas acceptée.
+4. Testez une inscription avec une adresse réelle, puis vérifiez que l’acceptation apparaît dans la table `users`.
+5. Testez le compte démo : `aicha@ecowatshap.com` / `password123`, ou le bouton **Connexion Démo**.
+6. Testez l’ajout d’un produit, sa modification, le panier et le lien WhatsApp.
+7. Avant de publier définitivement, créez votre propre compte vendeur et supprimez les comptes de démonstration depuis phpMyAdmin :
 
    ```sql
    DELETE FROM users
@@ -83,6 +102,13 @@ Si la base existe déjà avant cette mise à jour, importez une fois `database/p
    ```
 
    Les boutiques et produits associés sont supprimés automatiquement. La connexion démo ne fonctionnera plus après cette suppression.
+
+### 5. Mettre à jour plus tard
+
+1. Téléchargez une sauvegarde de `config/local.php` et de la base MySQL avant toute modification.
+2. Téléversez uniquement les fichiers modifiés, ou remplacez toute l’application si vous avez vérifié les fichiers locaux.
+3. Ne remplacez jamais `config/local.php` par les identifiants de votre dépôt local.
+4. Après une mise à jour du schéma, réimportez uniquement les migrations nécessaires depuis phpMyAdmin.
 
 ## Déploiement local
 
