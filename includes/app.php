@@ -114,16 +114,78 @@ function store_upload(string $field): ?string
     if (!isset($extensions[$mime])) {
         throw new RuntimeException('Format d’image non pris en charge. Utilisez JPG, PNG ou WebP.');
     }
+    if (!extension_loaded('gd')) {
+        throw new RuntimeException('La compression des images nécessite l’extension GD de PHP.');
+    }
+
+    $imageInfo = getimagesize($file['tmp_name']);
+    if ($imageInfo === false || ($imageInfo['mime'] ?? '') !== $mime) {
+        throw new RuntimeException('Le fichier téléversé ne contient pas une image valide.');
+    }
+    $contents = file_get_contents($file['tmp_name']);
+    $source = $contents === false ? false : imagecreatefromstring($contents);
+    if ($source === false) {
+        throw new RuntimeException('Impossible de lire cette image. Vérifiez son format et réessayez.');
+    }
 
     $directory = __DIR__ . '/../public/uploads';
     if (!is_dir($directory) && !mkdir($directory, 0755, true) && !is_dir($directory)) {
+        imagedestroy($source);
         throw new RuntimeException('Le dossier de téléversement ne peut pas être créé.');
     }
     $filename = bin2hex(random_bytes(16)) . '.' . $extensions[$mime];
-    if (!move_uploaded_file($file['tmp_name'], $directory . '/' . $filename)) {
-        throw new RuntimeException('Impossible d’enregistrer l’image téléversée.');
+    $destination = $directory . '/' . $filename;
+    $width = imagesx($source);
+    $height = imagesy($source);
+    $scaledWidth = min(800, $width);
+    $scaledHeight = max(1, (int) round($height * ($scaledWidth / $width)));
+    $image = imagecreatetruecolor($scaledWidth, $scaledHeight);
+    if ($image === false) {
+        imagedestroy($source);
+        throw new RuntimeException('Impossible de préparer la compression de cette image.');
+    }
+
+    if ($mime === 'image/jpeg') {
+        $white = imagecolorallocate($image, 255, 255, 255);
+        imagefill($image, 0, 0, $white);
+    } else {
+        imagealphablending($image, false);
+        imagesavealpha($image, true);
+        $transparent = imagecolorallocatealpha($image, 0, 0, 0, 127);
+        imagefill($image, 0, 0, $transparent);
+    }
+    imagecopyresampled($image, $source, 0, 0, 0, 0, $scaledWidth, $scaledHeight, $width, $height);
+    $saved = match ($mime) {
+        'image/jpeg' => imagejpeg($image, $destination, 80),
+        'image/png' => imagepng($image, $destination, 6),
+        'image/webp' => function_exists('imagewebp') && imagewebp($image, $destination, 80),
+    };
+    imagedestroy($source);
+    imagedestroy($image);
+    if (!$saved) {
+        if (is_file($destination)) {
+            unlink($destination);
+        }
+        throw new RuntimeException('Impossible d’enregistrer l’image compressée. Vérifiez le support du format par GD.');
     }
     return '/uploads/' . $filename;
+}
+
+function shop_is_open(array $shop): bool
+{
+    $timezone = new DateTimeZone('Africa/Conakry');
+    $now = new DateTimeImmutable('now', $timezone);
+    $currentTime = $now->format('H:i:s');
+    $openingTime = (string) ($shop['opening_time'] ?? '08:00:00');
+    $closingTime = (string) ($shop['closing_time'] ?? '20:00:00');
+
+    if ($openingTime === $closingTime) {
+        return true;
+    }
+    if ($openingTime < $closingTime) {
+        return $currentTime >= $openingTime && $currentTime < $closingTime;
+    }
+    return $currentTime >= $openingTime || $currentTime < $closingTime;
 }
 
 function format_price(string|int|float $price, string $currency): string

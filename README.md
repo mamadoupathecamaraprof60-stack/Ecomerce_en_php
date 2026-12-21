@@ -24,6 +24,7 @@ public/                   Fichiers web servis par Apache
   dashboard.php
   boutiques.php
   boutique.php
+  concepteurs.php
 ```
 
 ## Déploiement sur InfinityFree
@@ -32,14 +33,22 @@ public/                   Fichiers web servis par Apache
 
 1. Créez un compte InfinityFree et un compte d’hébergement.
 2. Choisissez un sous-domaine gratuit proposé ou associez votre propre domaine, puis attendez que le domaine soit indiqué comme actif dans le panneau de contrôle.
-3. Dans les réglages PHP de l’hébergement, sélectionnez une version PHP 8.x proposée. L’application a besoin de PDO MySQL, Fileinfo, mbstring et iconv.
+3. Dans les réglages PHP de l’hébergement, sélectionnez une version PHP 8.x proposée. L’application a besoin de PDO MySQL, Fileinfo, mbstring, iconv et GD.
 
 ### 2. Créer la base de données
 
 1. Dans le panneau de contrôle, ouvrez la section **MySQL Databases** et créez une base.
 2. Notez exactement le nom de la base, le nom d’utilisateur, le mot de passe et le nom d’hôte MySQL indiqués par le panneau. Les noms peuvent inclure un préfixe propre à votre compte.
 3. Utilisez l’hôte MySQL fourni par InfinityFree — pas `localhost` — et ne supposez pas que le nom de la base est simplement `ecowatshap`.
-4. Ouvrez **phpMyAdmin** depuis le panneau, sélectionnez la base créée, puis importez `database/schema.sql` depuis l’onglet **Import**. Le script crée les tables et les comptes de démonstration dans la base sélectionnée.
+4. Ouvrez **phpMyAdmin** depuis le panneau, sélectionnez la base créée, puis importez `database/schema.sql` depuis l’onglet **Import**. Le script crée les tables et les comptes de démonstration dans la base sélectionnée. Pour une base déjà installée, exécutez une seule fois la migration ci-dessous dans phpMyAdmin :
+
+   ```sql
+   ALTER TABLE shops
+     ADD COLUMN opening_time TIME NOT NULL DEFAULT '08:00:00',
+     ADD COLUMN closing_time TIME NOT NULL DEFAULT '20:00:00';
+   ```
+
+   Les produits utilisent déjà la colonne `in_stock` pour leur disponibilité ; aucune migration de stock supplémentaire n’est nécessaire.
 
 ### 3. Téléverser l’application
 
@@ -60,7 +69,7 @@ public/                   Fichiers web servis par Apache
 
    Remplacez chaque valeur par celle indiquée dans votre panneau. Ce fichier est ignoré par Git et les accès directs au dossier `config/` sont bloqués par `.htaccess`. Ne publiez pas son contenu.
 
-4. Vérifiez que `public/uploads/` existe et qu’il est accessible en écriture par PHP. Les images acceptées sont JPG, PNG ou WebP, jusqu’à 5 Mo chacune.
+4. Vérifiez que `public/uploads/` existe et qu’il est accessible en écriture par PHP. Les images acceptées sont JPG, PNG ou WebP, jusqu’à 5 Mo chacune ; PHP doit aussi disposer de l’extension GD pour les redimensionner et les compresser.
 
 ### 4. Ouvrir et vérifier le site
 
@@ -82,12 +91,32 @@ public/                   Fichiers web servis par Apache
 
    Les boutiques et produits associés sont supprimés automatiquement. La connexion démo ne fonctionnera plus après cette suppression.
 
+## Comment utiliser Ecowatshap
+
+### Pour les clients
+
+1. Ouvrez **Boutiques** ou `/boutiques.php`, puis recherchez une boutique par nom, ville ou catégorie.
+2. Ouvrez sa vitrine pour consulter ses horaires, ses produits et leur disponibilité. Un produit marqué **Rupture de stock** ne peut pas être ajouté au panier.
+3. Ajoutez les produits disponibles au panier, ajustez les quantités, puis choisissez **Commander sur WhatsApp**.
+4. WhatsApp s’ouvre avec le récapitulatif de la commande. Envoyez-le au vendeur et convenez directement avec lui de la livraison et du paiement. Ecowatshap ne traite pas de paiement et ne stocke pas la commande.
+5. Utilisez **Partager** ou **Copier le lien** pour transmettre la vitrine ou un lien vers un produit.
+
+### Pour les commerçants
+
+1. Choisissez **Ouvrir ma boutique**, puis indiquez votre nom, votre adresse e-mail, un mot de passe d’au moins 8 caractères, le nom de la boutique et son numéro WhatsApp au format international (chiffres uniquement).
+2. Dans l’espace vendeur, complétez les informations de la boutique, définissez les heures d’ouverture et de fermeture, puis activez sa visibilité dans l’annuaire.
+3. Ajoutez vos produits avec leur prix, leur description, leur catégorie et, si vous le souhaitez, une image JPG, PNG ou WebP de 5 Mo maximum. Les images téléversées sont redimensionnées à 800 px de large au maximum et compressées avec GD.
+4. Dans **Mes produits**, modifiez les informations ou désactivez **Disponible** pour afficher le produit en rupture de stock. Vous pouvez aussi remplacer son image ou supprimer le produit.
+5. Partagez l’adresse de votre boutique ou téléchargez son QR code depuis le tableau de bord. Lorsqu’un client passe commande, il vous contacte directement sur WhatsApp pour confirmer la disponibilité, la livraison et le paiement.
+
+Pour essayer le parcours vendeur sans créer de compte, la page **Connexion** propose **Connexion Démo**. Le compte de démonstration utilise `aicha@ecowatshap.com` et le mot de passe `password123`.
+
 ## Déploiement local
 
 1. Créez une base MySQL nommée `ecowatshap`, puis importez le schéma avec `mysql -u root -p ecowatshap < database/schema.sql`.
-2. Définissez `DB_HOST`, `DB_PORT`, `DB_NAME`, `DB_USER` et `DB_PASSWORD`, ou créez `config/local.php` comme indiqué ci-dessus.
+2. Définissez `DB_HOST`, `DB_PORT`, `DB_NAME`, `DB_USER` et `DB_PASSWORD`, ou créez `config/local.php` comme indiqué ci-dessus. Pour une base déjà créée, appliquez la migration `ALTER TABLE shops` présentée ci-dessus.
 3. Faites pointer le document root du serveur web vers `public/`. Activez `mod_rewrite` et l’autorisation des règles `.htaccess` pour les URL propres.
-4. PHP doit disposer de PDO MySQL, Fileinfo, mbstring et iconv. En production, activez HTTPS.
+4. PHP doit disposer de PDO MySQL, Fileinfo, mbstring, iconv et GD. En production, activez HTTPS.
 
 ## Dépannage
 

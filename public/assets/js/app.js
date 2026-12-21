@@ -4,6 +4,54 @@ document.querySelectorAll('form[data-confirm]').forEach((form) => {
   });
 });
 
+document.querySelectorAll('[data-share-button]').forEach((button) => {
+  button.addEventListener('click', async () => {
+    const url = new URL(button.dataset.shareUrl, window.location.origin).href;
+    const title = button.dataset.shareTitle || document.title;
+    const text = `Découvrez ${title} sur Ecowatshap`;
+    const status = document.querySelector('[data-share-status]');
+    try {
+      if (navigator.share) {
+        await navigator.share({ title, text, url });
+        if (status) status.textContent = 'Lien partagé.';
+      } else {
+        window.open(`https://wa.me/?text=${encodeURIComponent(`${text} ${url}`)}`, '_blank', 'noopener,noreferrer');
+      }
+    } catch (error) {
+      if (error.name !== 'AbortError') {
+        window.open(`https://wa.me/?text=${encodeURIComponent(`${text} ${url}`)}`, '_blank', 'noopener,noreferrer');
+      }
+    }
+  });
+});
+
+document.querySelectorAll('[data-copy-url]').forEach((button) => {
+  button.addEventListener('click', async () => {
+    const url = new URL(button.dataset.copyUrl, window.location.origin).href;
+    const status = document.querySelector('[data-share-status]');
+    try {
+      if (navigator.clipboard && window.isSecureContext) {
+        await navigator.clipboard.writeText(url);
+      } else {
+        const field = document.createElement('textarea');
+        field.value = url;
+        field.setAttribute('readonly', '');
+        field.style.position = 'absolute';
+        field.style.left = '-9999px';
+        document.body.append(field);
+        field.select();
+        const copied = document.execCommand('copy');
+        field.remove();
+        if (!copied) throw new Error('Copie indisponible');
+      }
+      if (status) status.textContent = 'Lien copié dans le presse-papiers.';
+    } catch (error) {
+      if (status) status.textContent = 'Impossible de copier le lien depuis ce navigateur.';
+      console.error(error);
+    }
+  });
+});
+
 (() => {
   const data = document.querySelector('#store-data');
   if (!data) return;

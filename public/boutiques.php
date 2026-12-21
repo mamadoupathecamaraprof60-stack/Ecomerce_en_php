@@ -39,13 +39,14 @@ require __DIR__ . '/../includes/header.php';
   <?php if (!$shops): ?><div class="empty-state text-center p-5"><i class="bi bi-search fs-1 text-success"></i><h3 class="h5 mt-3">Aucune boutique trouvée</h3><p class="text-secondary mb-0">Essayez d’autres mots-clés ou retirez le filtre.</p></div><?php else: ?>
     <div class="row g-3 g-md-4">
       <?php foreach ($shops as $shop): ?>
+        <?php $shopIsOpen = shop_is_open($shop); ?>
         <div class="col-12 col-sm-6 col-lg-4"><article class="card shop-card h-100 border-0 shadow-sm">
           <a class="shop-cover" href="/boutique.php?slug=<?= h($shop['slug']) ?>" style="<?= $shop['banner_url'] ? 'background-image:url(&quot;' . h($shop['banner_url']) . '&quot;)' : '' ?>" aria-label="Découvrir <?= h($shop['name']) ?>"></a>
           <div class="card-body pt-0"><div class="d-flex align-items-end gap-3 mb-3">
             <?php if ($shop['logo_url']): ?><img src="<?= h($shop['logo_url']) ?>" alt="" class="shop-avatar"><?php else: ?><span class="shop-avatar avatar-placeholder"><i class="bi bi-shop"></i></span><?php endif; ?>
             <div class="pb-1"><h3 class="h6 mb-1"><?= h($shop['name']) ?><?= $shop['is_verified'] ? ' <i class="bi bi-patch-check-fill text-primary" title="Boutique vérifiée"></i>' : '' ?></h3><span class="small text-secondary"><?= h($shop['city']) ?> · <?= h($shop['category']) ?></span></div>
           </div><p class="text-secondary small shop-description"><?= h($shop['description']) ?></p>
-          <div class="d-flex justify-content-between align-items-center mt-auto pt-2"><span class="small text-secondary"><i class="bi bi-box-seam me-1"></i><?= (int) $shop['product_count'] ?> produit<?= (int) $shop['product_count'] === 1 ? '' : 's' ?></span><a class="btn btn-sm btn-outline-success" href="/boutique.php?slug=<?= h($shop['slug']) ?>">Voir la boutique <i class="bi bi-arrow-right ms-1"></i></a></div>
+          <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mt-auto pt-2"><span class="small text-secondary"><i class="bi bi-box-seam me-1"></i><?= (int) $shop['product_count'] ?> produit<?= (int) $shop['product_count'] === 1 ? '' : 's' ?></span><div class="d-flex align-items-center gap-2"><span class="badge <?= $shopIsOpen ? 'text-bg-success' : 'text-bg-danger' ?>"><?= $shopIsOpen ? 'Ouvert' : 'Fermé' ?></span><a class="btn btn-sm btn-outline-success" href="/boutique.php?slug=<?= h($shop['slug']) ?>">Voir la boutique <i class="bi bi-arrow-right ms-1"></i></a></div></div>
           </div>
         </article></div>
       <?php endforeach; ?>

@@ -19,6 +19,8 @@ body {
 .hero-panel { border: 1px solid #e8f0ec; border-radius: 1.5rem; background: radial-gradient(circle at 85% 20%, #d7eee3 0, transparent 34%), linear-gradient(135deg, #f1f8f4, #fff); }
 .search-panel { border: 1px solid #edf2ef; }
 .shop-card, .product-card { overflow: hidden; border-radius: 1rem; }
+.product-out-of-stock { opacity: .68; filter: grayscale(.25); }
+.team-card { border-radius: 1rem; }
 .shop-cover { display: block; height: 145px; background: linear-gradient(135deg, #d7eee3, #a9d8c3); background-position: center; background-size: cover; }
 .shop-avatar { width: 58px; height: 58px; margin-top: -28px; object-fit: cover; border: 3px solid white; border-radius: 1rem; background: white; }
 .avatar-placeholder, .logo-placeholder, .placeholder-thumb { display: grid; place-items: center; color: var(--eco-green); background: var(--eco-mint); }

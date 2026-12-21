@@ -22,12 +22,16 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $phone = preg_replace('/\D+/', '', (string) ($_POST['whatsapp_number'] ?? ''));
             $country = trim((string) ($_POST['country_code'] ?? '+224'));
             $currency = (string) ($_POST['currency'] ?? 'GNF');
+            $openingTime = trim((string) ($_POST['opening_time'] ?? ''));
+            $closingTime = trim((string) ($_POST['closing_time'] ?? ''));
             $isPublic = isset($_POST['is_public']) ? 1 : 0;
             if ($name === '' || mb_strlen($name) > 160 || $description === '' || mb_strlen($description) > 3000 ||
                 $category === '' || mb_strlen($category) > 100 || $city === '' || mb_strlen($city) > 100 ||
                 strlen($phone) < 8 || strlen($phone) > 15 ||
                 !in_array($country, ['+224', '+225', '+221', '+223', '+226', '+237', '+228', '+229', '+33'], true) ||
-                !in_array($currency, ['GNF', 'FCFA', 'EUR', 'USD'], true)) {
+                !in_array($currency, ['GNF', 'FCFA', 'EUR', 'USD'], true) ||
+                !preg_match('/^(?:[01]\d|2[0-3]):[0-5]\d$/', $openingTime) ||
+                !preg_match('/^(?:[01]\d|2[0-3]):[0-5]\d$/', $closingTime)) {
                 throw new RuntimeException('Vérifiez les champs de la boutique et le numéro WhatsApp.');
             }
             $logo = store_upload('logo');
@@ -36,12 +40,14 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $statement = $pdo->prepare(
                 'UPDATE shops SET name = :name, slug = :slug, description = :description, category = :category,
                  city = :city, whatsapp_number = :phone, country_code = :country, currency = :currency,
+                 opening_time = :opening_time, closing_time = :closing_time,
                  is_public = :is_public, logo_url = COALESCE(:logo, logo_url), banner_url = COALESCE(:banner, banner_url)
                  WHERE id = :id AND owner_id = :owner_id'
             );
             $statement->execute([
                 'name' => $name, 'slug' => $slug, 'description' => $description, 'category' => $category,
                 'city' => $city, 'phone' => $phone, 'country' => $country, 'currency' => $currency,
+                'opening_time' => $openingTime, 'closing_time' => $closingTime,
                 'is_public' => $isPublic, 'logo' => $logo, 'banner' => $banner,
                 'id' => $shop['id'], 'owner_id' => $user['id'],
             ]);
@@ -150,6 +156,8 @@ require __DIR__ . '/../includes/header.php';
               <div class="col-5"><label class="form-label" for="country">Indicatif</label><select class="form-select" id="country" name="country_code"><?php foreach (['+224', '+225', '+221', '+223', '+226', '+237', '+228', '+229', '+33'] as $code): ?><option value="<?= h($code) ?>" <?= $shop['country_code'] === $code ? 'selected' : '' ?>><?= h($code) ?></option><?php endforeach; ?></select></div>
               <div class="col-7"><label class="form-label" for="phone">WhatsApp</label><input class="form-control" id="phone" name="whatsapp_number" inputmode="tel" minlength="8" maxlength="15" required value="<?= h($shop['whatsapp_number']) ?>"></div>
               <div class="col-12"><label class="form-label" for="currency">Devise</label><select class="form-select" id="currency" name="currency"><?php foreach (['GNF', 'FCFA', 'EUR', 'USD'] as $currency): ?><option value="<?= h($currency) ?>" <?= $shop['currency'] === $currency ? 'selected' : '' ?>><?= h($currency) ?></option><?php endforeach; ?></select></div>
+              <div class="col-6"><label class="form-label" for="opening-time">Ouverture</label><input class="form-control" type="time" id="opening-time" name="opening_time" required value="<?= h(substr((string) $shop['opening_time'], 0, 5)) ?>"></div>
+              <div class="col-6"><label class="form-label" for="closing-time">Fermeture</label><input class="form-control" type="time" id="closing-time" name="closing_time" required value="<?= h(substr((string) $shop['closing_time'], 0, 5)) ?>"></div>
               <div class="col-12"><label class="form-label" for="logo">Logo (JPG, PNG ou WebP, 5 Mo max.)</label><input class="form-control" type="file" id="logo" name="logo" accept="image/jpeg,image/png,image/webp"></div>
               <div class="col-12"><label class="form-label" for="banner">Bannière (JPG, PNG ou WebP, 5 Mo max.)</label><input class="form-control" type="file" id="banner" name="banner" accept="image/jpeg,image/png,image/webp"></div>
             </div>
