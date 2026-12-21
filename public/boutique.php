@@ -27,7 +27,7 @@ $storeData = [
         'id' => (int) $product['id'],
         'name' => $product['name'],
         'price' => (float) $product['price'],
-    ], array_filter($products, static fn(array $product): bool => (bool) $product['in_stock'])),
+    ], array_values(array_filter($products, static fn(array $product): bool => (bool) $product['in_stock']))),
 ];
 $pageTitle = $shop['name'];
 require __DIR__ . '/../includes/header.php';

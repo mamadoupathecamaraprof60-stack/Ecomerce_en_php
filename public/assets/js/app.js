@@ -15,11 +15,11 @@ document.querySelectorAll('[data-share-button]').forEach((button) => {
         await navigator.share({ title, text, url });
         if (status) status.textContent = 'Lien partagé.';
       } else {
-        window.open(`https://wa.me/?text=${encodeURIComponent(`${text} ${url}`)}`, '_blank', 'noopener,noreferrer');
+        window.location.assign(`https://wa.me/?text=${encodeURIComponent(`${text} ${url}`)}`);
       }
     } catch (error) {
       if (error.name !== 'AbortError') {
-        window.open(`https://wa.me/?text=${encodeURIComponent(`${text} ${url}`)}`, '_blank', 'noopener,noreferrer');
+        window.location.assign(`https://wa.me/?text=${encodeURIComponent(`${text} ${url}`)}`);
       }
     }
   });
@@ -57,7 +57,8 @@ document.querySelectorAll('[data-copy-url]').forEach((button) => {
   if (!data) return;
 
   const store = JSON.parse(data.textContent);
-  const products = new Map(store.products.map((product) => [product.id, product]));
+  const productList = Array.isArray(store.products) ? store.products : Object.values(store.products || {});
+  const products = new Map(productList.map((product) => [Number(product.id), product]));
   const storageKey = `ecowatshap-cart:${store.slug}`;
   let cart = {};
 
@@ -154,7 +155,7 @@ document.querySelectorAll('[data-copy-url]').forEach((button) => {
     });
   });
 
-  checkout.addEventListener('click', () => {
+  checkout?.addEventListener('click', () => {
     const entries = Object.entries(cart).filter(([id, quantity]) => products.has(Number(id)) && quantity > 0);
     if (!entries.length || !/^\d{8,15}$/.test(store.phone)) return;
     const lines = entries.map(([id, quantity]) => {
